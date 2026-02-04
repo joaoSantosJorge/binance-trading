@@ -129,10 +129,11 @@ class SignalGenerator:
         else:
             conditions.append(False)
 
-        price_above_trend = current["close"] > current["ema_trend"]
+        # Strategy B: Use 50 EMA instead of 200 EMA for trend confirmation
+        price_above_trend = current["close"] > current["ema_slow"]
         if price_above_trend:
             conditions.append(True)
-            reasons.append(f"Price above 200 EMA (uptrend)")
+            reasons.append(f"Price above 50 EMA (uptrend)")
             strength += 0.34
         else:
             conditions.append(False)
