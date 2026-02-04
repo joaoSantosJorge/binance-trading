@@ -108,11 +108,12 @@ class SignalGenerator:
         reasons = []
         strength = 0.0
 
+        # Strategy C: Remove trend requirement (RSI + MACD only)
         rsi_oversold = current["rsi"] <= self.rsi.oversold
         if rsi_oversold:
             conditions.append(True)
             reasons.append(f"RSI oversold ({current['rsi']:.1f})")
-            strength += 0.33
+            strength += 0.5
         else:
             conditions.append(False)
 
@@ -125,17 +126,11 @@ class SignalGenerator:
         if macd_crossover:
             conditions.append(True)
             reasons.append("MACD bullish crossover")
-            strength += 0.33
+            strength += 0.5
         else:
             conditions.append(False)
 
-        price_above_trend = current["close"] > current["ema_trend"]
-        if price_above_trend:
-            conditions.append(True)
-            reasons.append(f"Price above 200 EMA (uptrend)")
-            strength += 0.34
-        else:
-            conditions.append(False)
+        # Trend requirement removed - only RSI and MACD needed
 
         all_conditions_met = all(conditions)
         reason = " | ".join(reasons) if reasons else "No buy conditions met"
