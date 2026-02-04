@@ -108,7 +108,8 @@ class SignalGenerator:
         reasons = []
         strength = 0.0
 
-        rsi_oversold = current["rsi"] <= self.rsi.oversold
+        # Strategy A: Raised RSI threshold from 30 to 40
+        rsi_oversold = current["rsi"] <= 40
         if rsi_oversold:
             conditions.append(True)
             reasons.append(f"RSI oversold ({current['rsi']:.1f})")
