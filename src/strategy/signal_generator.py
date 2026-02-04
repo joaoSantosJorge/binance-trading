@@ -90,10 +90,9 @@ class SignalGenerator:
         """
         Check if buy conditions are met.
 
-        Conditions:
-        1. RSI < 30 (oversold)
-        2. MACD crosses above signal line
-        3. Price above 200 EMA (uptrend)
+        Strategy D - OR Logic:
+        - RSI < 40 (moderate oversold), OR
+        - (MACD bullish crossover AND Price > 200 EMA)
 
         Returns:
             Tuple of (conditions_met, strength, reason)
@@ -104,40 +103,33 @@ class SignalGenerator:
         current = df.iloc[-1]
         previous = df.iloc[-2]
 
-        conditions = []
         reasons = []
         strength = 0.0
 
-        rsi_oversold = current["rsi"] <= self.rsi.oversold
-        if rsi_oversold:
-            conditions.append(True)
-            reasons.append(f"RSI oversold ({current['rsi']:.1f})")
-            strength += 0.33
-        else:
-            conditions.append(False)
+        # Condition Path 1: RSI < 40 (moderate oversold)
+        rsi_moderate_oversold = current["rsi"] <= 40
 
+        # Condition Path 2: MACD crossover AND uptrend
         macd_crossover = self.macd.is_bullish_crossover(
             current["macd"],
             current["macd_signal"],
             previous["macd"],
             previous["macd_signal"],
         )
-        if macd_crossover:
-            conditions.append(True)
-            reasons.append("MACD bullish crossover")
-            strength += 0.33
-        else:
-            conditions.append(False)
-
         price_above_trend = current["close"] > current["ema_trend"]
-        if price_above_trend:
-            conditions.append(True)
-            reasons.append(f"Price above 200 EMA (uptrend)")
-            strength += 0.34
-        else:
-            conditions.append(False)
+        macd_and_trend = macd_crossover and price_above_trend
 
-        all_conditions_met = all(conditions)
+        # OR logic: either path triggers a buy
+        if rsi_moderate_oversold:
+            reasons.append(f"RSI moderate oversold ({current['rsi']:.1f})")
+            strength += 0.5
+
+        if macd_and_trend:
+            reasons.append("MACD crossover + uptrend")
+            strength += 0.5
+
+        # Buy if EITHER condition is met
+        all_conditions_met = rsi_moderate_oversold or macd_and_trend
         reason = " | ".join(reasons) if reasons else "No buy conditions met"
 
         return all_conditions_met, strength, reason
